@@ -4,7 +4,7 @@ import {
   animateRow, buildKeyboard, describeGuess, drawBoard, drawDraft, drawKeyboard, onCellPicked, revealDuration,
 } from './board.js';
 import {
-  clearDraft, draftWord, emptyDraft, eraseLetter, isComplete, isEmpty, moveCursor, pickCell, typeLetter,
+  draftWord, emptyDraft, eraseLetter, isComplete, isEmpty, moveCursor, pickCell, typeLetter,
 } from './draft.js';
 import { MAX_ATTEMPTS } from './evaluate.js';
 import { formatDateKey, localDateKey } from './dates.js';
@@ -172,7 +172,7 @@ function editDraft(next) {
 }
 
 const EDITS = {
-  clear: clearDraft,
+  clear: emptyDraft,
   backspace: eraseLetter,
   arrowleft: (current) => moveCursor(current, -1),
   arrowright: (current) => moveCursor(current, 1),

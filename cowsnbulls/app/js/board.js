@@ -74,13 +74,24 @@ export function animateRow(index, name) {
   row.classList.add(name);
 }
 
+function crossIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#i-close');
+  svg.append(use);
+  return svg;
+}
+
 export function buildKeyboard(onKey) {
   const rows = KEY_ROWS.map((letters) => el('div', { className: 'key-row' }, (
     [...letters].map((letter) => el('button', { className: 'key', type: 'button', 'data-key': letter, text: letter }))
   )));
-  for (const [key, text] of [['enter', 'Enter'], ['clear', 'Clear']]) {
-    rows[2].append(el('button', { className: 'key wide', type: 'button', 'data-key': key, text }));
-  }
+  const action = (key, className, options, children) => el('button', {
+    className: `key action ${className}`, type: 'button', 'data-key': key, ...options,
+  }, children);
+  rows[1].append(action('backspace', '', { 'aria-label': 'Delete letter' }, [crossIcon()]));
+  rows[2].append(action('enter', 'wide', { text: 'Enter' }), action('clear', 'wide', { text: 'Clear' }));
   $('keyboard').replaceChildren(...rows);
   $('keyboard').addEventListener('click', (event) => {
     const key = event.target.closest('[data-key]');
@@ -90,7 +101,7 @@ export function buildKeyboard(onKey) {
 
 export function drawKeyboard(game) {
   const states = keyboardStates(game.guesses, game.word);
-  for (const key of $('keyboard').querySelectorAll('.key:not(.wide)')) {
+  for (const key of $('keyboard').querySelectorAll('.key:not(.action)')) {
     const state = states.get(key.dataset.key);
     key.className = `key ${state ?? ''}`.trim();
     key.setAttribute('aria-label', state ? `${key.dataset.key}, ${STATE_LABEL[state]}` : key.dataset.key);

@@ -30,13 +30,7 @@ export function typeLetter(draft, letter) {
   return { cells, cursor: nextEmpty(cells, draft.cursor), picked: false };
 }
 
-/** Clears a filled cell the player has chosen; otherwise clears the whole row. */
-export function clearDraft(draft) {
-  if (!draft.picked || draft.cells[draft.cursor] === '') return emptyDraft();
-  return { cells: withCell(draft.cells, draft.cursor, ''), cursor: draft.cursor, picked: false };
-}
-
-/** Backspace on a computer keyboard: removes one letter at a time. */
+/** Deletes one letter: the one in a square the player chose, otherwise the last one typed. */
 export function eraseLetter(draft) {
   let index = draft.cursor ?? WORD_LENGTH;
   if (!draft.picked || draft.cells[index] === '') {

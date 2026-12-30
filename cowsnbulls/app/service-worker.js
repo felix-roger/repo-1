@@ -6,7 +6,7 @@
  * This file never touches IndexedDB, so updating cannot affect saved games.
  */
 /* build:start */
-const VERSION = 'c9ed870132f4';
+const VERSION = '7dcafbec191f';
 const FILES = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

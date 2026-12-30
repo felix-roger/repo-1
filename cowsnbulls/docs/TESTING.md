@@ -1,4 +1,4 @@
-# CowsNBulls 1.1.0 testing report
+# CowsNBulls 1.2.0 testing report
 
 30 December 2026
 
@@ -43,7 +43,7 @@ The list includes some plurals, such as "books". There are not 3,000 common five
 | Six attempts, then the answer is revealed | Pass | Played on the on-screen keyboard |
 | Repeated letters | Pass | Hand-worked examples, plus 20,000 word pairs |
 | Invalid words cost no attempt | Pass | Short and unknown words |
-| Letters in any order | Pass | Squares picked, overwritten and cleared by tapping |
+| Letters in any order | Pass | Squares picked, overwritten, deleted and cleared by tapping |
 | Keyboard colours | Pass | Compared with the scoring rules |
 | Modes are independent | Pass | Separate games and statistics |
 | Daily follows the local date | Pass | Clock moved past midnight in India time |

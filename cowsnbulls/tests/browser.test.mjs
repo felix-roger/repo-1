@@ -114,7 +114,7 @@ describe('browser', { concurrency: 4 }, () => {
       getComputedStyle(key).backgroundColor.match(/\d+/g).reduce((sum, value) => sum + Number(value), 0)
     ));
     await page.waitForTimeout(200);
-    assert.ok(await brightness('.key.absent') > await brightness('.key:not(.wide, .absent, .present, .correct)'));
+    assert.ok(await brightness('.key.absent') > await brightness('.key:not(.action, .absent, .present, .correct)'));
 
     await guess(page, word);
     await page.waitForSelector('#result:not([hidden])');
@@ -172,7 +172,7 @@ describe('browser', { concurrency: 4 }, () => {
     await context.close();
   });
 
-  test('typing: letters go in any square, and Clear removes one square or the row', async () => {
+  test('typing: letters go in any square, ✕ deletes one, and Clear empties the row', async () => {
     const { context, page } = await launch();
     const cells = () => page.$$eval('[data-cell]', (tiles) => tiles.map((tile) => tile.textContent || '.').join(''));
     const cursor = () => page.$$eval('[data-cell]', (tiles) => tiles.findIndex((tile) => tile.classList.contains('cursor')));
@@ -197,11 +197,21 @@ describe('browser', { concurrency: 4 }, () => {
     await key('a');
     assert.equal(await cells(), 'crane');
     await cell(1);
-    await key('clear');
-    assert.equal(await cells(), 'c.ane');
+    await key('backspace');
+    assert.equal(await cells(), 'c.ane'); // The chosen square.
     assert.equal(await cursor(), 1);
+    await key('r');
+    await key('backspace');
+    assert.equal(await cells(), 'cran.'); // Otherwise the last letter.
+    await cell(2);
     await key('clear');
-    assert.equal(await cells(), '.....');
+    assert.equal(await cells(), '.....'); // Always the whole row.
+    assert.equal(await cursor(), 0);
+    const box = (name) => page.locator(`[data-key="${name}"]`).boundingBox();
+    const [cross, clear, l, p] = await Promise.all(['backspace', 'clear', 'l', 'p'].map(box));
+    assert.ok(cross.x > l.x && cross.y === l.y && cross.y < clear.y);
+    assert.ok(cross.x >= clear.x && cross.x + cross.width <= clear.x + clear.width + 1);
+    assert.ok(Math.abs(cross.x - p.x) < 1);
 
     await cell(4);
     for (const letter of 'ecran') await key(letter);
