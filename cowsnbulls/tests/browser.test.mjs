@@ -75,7 +75,7 @@ describe('browser', { concurrency: 4 }, () => {
     page.on('pageerror', (error) => problems.push(String(error)));
     page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
     await ready(page, url);
-    assert.equal(await attempts(page), '6 attempts left');
+    assert.equal(await attempts(page), '6 guesses left');
     assert.deepEqual(await store(page, 'readLibraryStatus'), { total: 3000, used: 1, remaining: 2999, cycle: 1 });
     const game = await store(page, 'openDaily', await today(page));
     for (const word of missesFor(game.word).slice(0, 2)) await guess(page, word);
@@ -94,12 +94,12 @@ describe('browser', { concurrency: 4 }, () => {
     await page.tap('[data-key="backspace"]');
     await tapWord(page, 'qqqqq');
     assert.equal(await page.textContent('#toast'), 'Not in the word list');
-    assert.equal(await attempts(page), '6 attempts left');
+    assert.equal(await attempts(page), '6 guesses left');
     for (let i = 0; i < 5; i += 1) await page.tap('[data-key="backspace"]');
 
     const [wrong] = missesFor(word);
     await guess(page, wrong);
-    assert.equal(await attempts(page), '5 attempts left');
+    assert.equal(await attempts(page), '5 guesses left');
     const expected = await page.evaluate(async ([g, w]) => {
       const rules = await import('./js/evaluate.js');
       return { row: rules.evaluateGuess(g, w), keys: [...rules.keyboardStates([g], w)] };
@@ -108,6 +108,13 @@ describe('browser', { concurrency: 4 }, () => {
     for (const [letter, state] of expected.keys) {
       assert.ok((await page.getAttribute(`[data-key="${letter}"]`, 'class')).includes(state));
     }
+
+    // In light mode, letters ruled out are lighter than letters still to try.
+    const brightness = (selector) => page.$eval(selector, (key) => (
+      getComputedStyle(key).backgroundColor.match(/\d+/g).reduce((sum, value) => sum + Number(value), 0)
+    ));
+    await page.waitForTimeout(200);
+    assert.ok(await brightness('.key.absent') > await brightness('.key:not(.wide, .absent, .present, .correct)'));
 
     await guess(page, word);
     await page.waitForSelector('#result:not([hidden])');
@@ -131,11 +138,18 @@ describe('browser', { concurrency: 4 }, () => {
   test('practice: six misses reveal the answer, and New game takes one new word', async () => {
     const { context, page } = await launch();
     await page.tap('[data-segments="mode"] [data-value="practice"]');
-    await page.waitForFunction(() => document.querySelector('#status-label').textContent === 'Practice game');
+    await page.waitForFunction(() => document.querySelector('[data-value="practice"]').getAttribute('aria-pressed') === 'true');
     const { word } = await store(page, 'openPractice');
-    for (const wrong of missesFor(word).slice(0, 6)) await guess(page, wrong);
+    assert.equal(await page.textContent('#status-label'), '');
+    // A computer keyboard works even while the Practice button still has focus.
+    await page.focus('[data-value="practice"]');
+    await page.keyboard.type(missesFor(word)[0]);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '5 guesses left');
+    await page.waitForTimeout(60);
+    for (const wrong of missesFor(word).slice(1, 6)) await guess(page, wrong);
     await page.waitForSelector('#result:not([hidden])');
-    assert.equal(await page.textContent('#result-title'), 'Out of attempts');
+    assert.equal(await page.textContent('#result-title'), 'Out of guesses');
     assert.equal(await page.textContent('#result-answer'), `The word was ${word}`);
     assert.equal((await store(page, 'readLibraryStatus')).used, 2);
 
@@ -146,7 +160,7 @@ describe('browser', { concurrency: 4 }, () => {
 
     // The Daily is untouched by all of this.
     await page.tap('[data-segments="mode"] [data-value="daily"]');
-    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '6 attempts left');
+    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '6 guesses left');
     assert.equal((await store(page, 'readStats', 'daily')).played, 0);
     await context.close();
   });
@@ -173,7 +187,7 @@ describe('browser', { concurrency: 4 }, () => {
     page = context.pages()[0];
     await ready(page, address);
     assert.deepEqual(await boardText(page), played);
-    assert.equal(await attempts(page), '3 attempts left');
+    assert.equal(await attempts(page), '3 guesses left');
     const reopened = await store(page, 'createBackup');
     assert.deepEqual(reopened.meta, saved.meta);
     assert.deepEqual(reopened.usedWords, saved.usedWords);
@@ -235,7 +249,7 @@ describe('browser', { concurrency: 4 }, () => {
     await guess(page, first.word);
 
     await page.clock.fastForward(31 * 60 * 1000); // Past local midnight with the app open.
-    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '6 attempts left');
+    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '6 guesses left');
     const second = await store(page, 'openDaily', await today(page));
     assert.equal(second.date, '2027-01-11');
     assert.notEqual(second.word, first.word);
@@ -249,7 +263,7 @@ describe('browser', { concurrency: 4 }, () => {
     await guess(page, wrong);
     await page.clock.setSystemTime(new Date('2027-01-13T06:00:00Z'));
     await ready(page);
-    assert.equal(await attempts(page), '6 attempts left');
+    assert.equal(await attempts(page), '6 guesses left');
     const history = await store(page, 'readHistory', 'daily', 10);
     assert.deepEqual(history.map((g) => g.status), ['playing', 'expired', 'won', 'won']);
     const stats = await store(page, 'readStats', 'daily');
@@ -346,7 +360,7 @@ describe('browser', { concurrency: 4 }, () => {
     await page.waitForSelector('#banner:not([hidden])');
     assert.equal((await boardText(page)).length, 1); // The game carries on until the player agrees.
     await Promise.all([page.waitForNavigation(), page.tap('#banner-action')]);
-    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '5 attempts left');
+    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '5 guesses left');
     assert.equal(await page.evaluate(async () => (await import('./js/version.js')).APP_VERSION), '9.9.9');
     assert.deepEqual(await page.evaluate(() => caches.keys()), ['cowsnbulls-next']);
     const after = await store(page, 'createBackup');

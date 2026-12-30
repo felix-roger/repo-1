@@ -22,7 +22,7 @@ const change = (pattern, replacement) => {
 };
 change(/ *<meta http-equiv="Content-Security-Policy".*\n/, '');
 change(/ *<link rel="manifest".*\n/, '');
-change(/(<\/title>)/, '$1\n  <meta name="claude:search" content="A five-letter word guessing game with a Daily Challenge and unlimited Practice games. Type on the on-screen keyboard and read the green, yellow and grey tiles to find the word in six attempts. Includes statistics, history, and light and dark themes.">');
+change(/(<\/title>)/, '$1\n  <meta name="claude:search" content="A five-letter word guessing game with a Daily Challenge and unlimited Practice games. Type on the on-screen keyboard and read the green, yellow and grey tiles to find the word in six guesses. Includes statistics, history, and light and dark themes.">');
 change(/<div id="help-install">/, '<div id="help-install" hidden>');
 change(/<h3>Backup<\/h3>\s*<p>/, '<h3 hidden>Backup</h3>\n      <p hidden>');
 change(/<div class="button-row">(\s*<button id="backup-save")/, '<div class="button-row" hidden>$1');

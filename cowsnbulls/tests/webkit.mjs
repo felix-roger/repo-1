@@ -56,7 +56,7 @@ try {
   await ready();
   const { word } = await run("const d = await import('./js/dates.js'); return s.openDaily(d.localDateKey());");
   const first = await type(word === 'crane' ? 'about' : 'crane');
-  assert.equal(first.left, '5 attempts left');
+  assert.equal(first.left, '5 guesses left');
   assert.ok(first.tiles.every((name) => /correct|present|absent/.test(name)));
   console.log('ok play');
 
@@ -66,7 +66,7 @@ try {
   await call('POST', `${session}/refresh`, {});
   await ready();
   const resumed = await run("return document.querySelector('#status-attempts').textContent;");
-  assert.equal(resumed, '5 attempts left');
+  assert.equal(resumed, '5 guesses left');
   console.log('ok reload with the server switched off resumes the game');
 
   assert.equal((await type(word)).left, 'Finished');

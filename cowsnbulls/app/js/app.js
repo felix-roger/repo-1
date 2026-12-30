@@ -63,10 +63,10 @@ function reportError(error) {
 function drawStatus() {
   $('status-label').textContent = game.mode === 'daily'
     ? formatDateKey(game.date, { weekday: 'short', day: 'numeric', month: 'long' })
-    : 'Practice game';
+    : '';
   const left = MAX_ATTEMPTS - game.guesses.length;
   $('status-attempts').textContent = game.status === 'playing'
-    ? `${left} ${left === 1 ? 'attempt' : 'attempts'} left`
+    ? `${left} ${left === 1 ? 'guess' : 'guesses'} left`
     : 'Finished';
 }
 
@@ -84,7 +84,7 @@ async function drawResult({ focus = false } = {}) {
   if (game !== shown) return;
 
   const won = shown.status === 'won';
-  $('result-title').textContent = won ? WIN_TITLES[shown.guesses.length - 1] : 'Out of attempts';
+  $('result-title').textContent = won ? WIN_TITLES[shown.guesses.length - 1] : 'Out of guesses';
   const answer = document.createElement('strong');
   answer.textContent = shown.word;
   $('result-answer').replaceChildren('The word was ', answer);
@@ -173,7 +173,8 @@ function pressKey(key) {
 function handleHardwareKey(event) {
   if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
   const key = event.key.toLowerCase();
-  if (key === 'enter' && event.target.closest?.('button, a')) return; // Activates the focused control.
+  // Enter submits once letters are typed, even if a clicked button still has focus.
+  if (key === 'enter' && draft === '' && event.target.closest?.('button, a')) return;
   if (/^[a-z]$/.test(key) || key === 'enter' || key === 'backspace') {
     event.preventDefault();
     pressKey(key);

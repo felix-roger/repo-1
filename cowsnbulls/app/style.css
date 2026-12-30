@@ -15,6 +15,9 @@
   --on-present: #241a00;
   --absent: #66756f;
   --on-absent: #ffffff;
+  --key-unused: #a5b8b1; /* Letters still to try stand out; used-up letters fade back. */
+  --key-absent: #e0e8e5;
+  --on-key-absent: #55665f;
   --accent: #1c5e4a;
   --on-accent: #ffffff;
   --shadow: 0 6px 24px rgb(20 35 31 / 16%);
@@ -37,6 +40,9 @@
     --correct: #2b8a57;
     --absent: #25332f;
     --on-absent: #a9bab4;
+    --key-unused: var(--key);
+    --key-absent: var(--absent);
+    --on-key-absent: var(--on-absent);
     --accent: #8fd6b8;
     --on-accent: #0c2019;
     --shadow: 0 6px 24px rgb(0 0 0 / 45%);
@@ -58,6 +64,9 @@
   --correct: #2b8a57;
   --absent: #25332f;
   --on-absent: #a9bab4;
+  --key-unused: var(--key);
+  --key-absent: var(--absent);
+  --on-key-absent: var(--on-absent);
   --accent: #8fd6b8;
   --on-accent: #0c2019;
   --shadow: 0 6px 24px rgb(0 0 0 / 45%);
@@ -289,7 +298,7 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
   max-width: 46px;
   height: clamp(44px, 6.6dvh, 58px);
   border-radius: 11px;
-  background: var(--key);
+  background: var(--key-unused);
   font: 600 1.25rem/1 var(--round);
   text-transform: uppercase;
   transition: background-color 160ms, color 160ms;
@@ -307,7 +316,7 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 .key:active { transform: scale(0.94); filter: brightness(0.88); }
 .key.correct { background: var(--correct); }
 .key.present { background: var(--present); }
-.key.absent { background: var(--absent); }
+.key.absent { background: var(--key-absent); color: var(--on-key-absent); }
 
 .result {
   z-index: 1;
