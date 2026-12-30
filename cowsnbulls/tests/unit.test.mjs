@@ -6,6 +6,9 @@ import { EXTRA_GUESS_WORDS } from '../app/js/words-guess.js';
 import { evaluateGuess, keyboardStates } from '../app/js/evaluate.js';
 import { dayNumber, isDateKey, localDateKey } from '../app/js/dates.js';
 import {
+  clearDraft, draftWord, emptyDraft, eraseLetter, moveCursor, pickCell, typeLetter,
+} from '../app/js/draft.js';
+import {
   buildDailySchedule, createCycle, isSelectionValid, rebuildSelection, shuffle, takeDaily, takeNext,
 } from '../app/js/selection.js';
 import { applyResult, emptyStats, isStatsValid, rebuildStats, visibleStreak } from '../app/js/stats.js';
@@ -159,4 +162,20 @@ test('statistics: totals, distribution and streak rules', () => {
 
   const practice = { mode: 'practice', date: null, status: 'won', guesses: ['crane'], finishedAt: 1 };
   assert.equal(applyResult(applyResult(emptyStats(), practice), practice).currentStreak, 2);
+});
+
+test('draft: typing, backspace, arrows and Clear', () => {
+  const type = (draft, letters) => [...letters].reduce(typeLetter, draft);
+  let draft = type(emptyDraft(), 'crane');
+  assert.equal(draft.cursor, null);
+  draft = eraseLetter(eraseLetter(draft));
+  assert.deepEqual([draftWord(draft), draft.cursor], ['cra', 3]);
+  draft = moveCursor(draft, -1);
+  assert.equal(draftWord(typeLetter(draft, 'o')), 'cro');
+  assert.deepEqual(clearDraft(draft).cells, ['c', 'r', '', '', '']);
+  assert.deepEqual(clearDraft(type(emptyDraft(), 'cra')), emptyDraft());
+  assert.deepEqual(clearDraft(pickCell(type(emptyDraft(), 'cra'), 4)), emptyDraft());
+  assert.deepEqual(eraseLetter(emptyDraft()), emptyDraft());
+  assert.equal(moveCursor(emptyDraft(), -1).cursor, 0);
+  assert.deepEqual(eraseLetter(typeLetter(pickCell(emptyDraft(), 3), 'n')).cells, ['', '', '', '', '']);
 });

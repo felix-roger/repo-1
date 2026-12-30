@@ -27,30 +27,41 @@ export function scoredRow(guess, states, { reveal = false } = {}) {
   return row;
 }
 
-function draftRow(draft) {
-  const row = el('div', { className: 'row', role: 'img', 'aria-label': draft ? draft.toUpperCase() : 'Empty row' });
-  for (let i = 0; i < WORD_LENGTH; i += 1) {
-    row.append(el('div', { className: i < draft.length ? 'tile filled' : 'tile', text: draft[i] ?? '' }));
-  }
-  return row;
-}
+const emptyRow = () => el('div', { className: 'row', role: 'img', 'aria-label': 'Empty row' }, (
+  Array.from({ length: WORD_LENGTH }, () => el('div', { className: 'tile' }))
+));
 
-export function drawBoard(game, { revealLast = false } = {}) {
+/** The row being typed. Each cell is a button, so letters can go in any order. */
+const activeRow = () => el('div', { className: 'row active', role: 'group', 'aria-label': 'Your guess' }, (
+  Array.from({ length: WORD_LENGTH }, (_, i) => el('button', { className: 'tile', type: 'button', 'data-cell': i }))
+));
+
+export function drawBoard(game, draft, { revealLast = false } = {}) {
   const rows = game.guesses.map((guess, i) => (
     scoredRow(guess, evaluateGuess(guess, game.word), { reveal: revealLast && i === game.guesses.length - 1 })
   ));
-  while (rows.length < MAX_ATTEMPTS) rows.push(draftRow(''));
+  if (game.status === 'playing') rows.push(activeRow());
+  while (rows.length < MAX_ATTEMPTS) rows.push(emptyRow());
   $('board').replaceChildren(...rows);
+  drawDraft(draft);
 }
 
 /** Updates only the row being typed, so earlier rows never flicker. */
-export function drawDraft(attempt, draft) {
-  const row = $('board').children[attempt];
-  if (!row) return;
-  row.setAttribute('aria-label', draft ? draft.toUpperCase() : 'Empty row');
-  [...row.children].forEach((tile, i) => {
-    tile.textContent = draft[i] ?? '';
-    tile.classList.toggle('filled', i < draft.length);
+export function drawDraft({ cells, cursor }) {
+  document.querySelectorAll('#board [data-cell]').forEach((tile, i) => {
+    tile.textContent = cells[i];
+    tile.classList.toggle('filled', cells[i] !== '');
+    tile.classList.toggle('cursor', i === cursor);
+    tile.setAttribute('aria-label', `Letter ${i + 1}, ${cells[i] ? cells[i].toUpperCase() : 'empty'}`);
+    if (i === cursor) tile.setAttribute('aria-current', 'true');
+    else tile.removeAttribute('aria-current');
+  });
+}
+
+export function onCellPicked(handler) {
+  $('board').addEventListener('click', (event) => {
+    const cell = event.target.closest('[data-cell]');
+    if (cell) handler(Number(cell.dataset.cell));
   });
 }
 
@@ -63,23 +74,13 @@ export function animateRow(index, name) {
   row.classList.add(name);
 }
 
-function backspaceIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', '#i-back');
-  svg.append(use);
-  return svg;
-}
-
 export function buildKeyboard(onKey) {
   const rows = KEY_ROWS.map((letters) => el('div', { className: 'key-row' }, (
     [...letters].map((letter) => el('button', { className: 'key', type: 'button', 'data-key': letter, text: letter }))
   )));
-  rows[2].prepend(el('button', { className: 'key wide', type: 'button', 'data-key': 'enter', text: 'Enter' }));
-  rows[2].append(el('button', {
-    className: 'key wide', type: 'button', 'data-key': 'backspace', 'aria-label': 'Backspace',
-  }, [backspaceIcon()]));
+  for (const [key, text] of [['enter', 'Enter'], ['clear', 'Clear']]) {
+    rows[2].append(el('button', { className: 'key wide', type: 'button', 'data-key': key, text }));
+  }
   $('keyboard').replaceChildren(...rows);
   $('keyboard').addEventListener('click', (event) => {
     const key = event.target.closest('[data-key]');

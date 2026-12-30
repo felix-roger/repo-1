@@ -1,9 +1,12 @@
 /** Entry point: connects the saved game, the board and the player's input. */
 import { $, fillPairs, segmented, wait } from './dom.js';
 import {
-  animateRow, buildKeyboard, describeGuess, drawBoard, drawDraft, drawKeyboard, revealDuration,
+  animateRow, buildKeyboard, describeGuess, drawBoard, drawDraft, drawKeyboard, onCellPicked, revealDuration,
 } from './board.js';
-import { MAX_ATTEMPTS, WORD_LENGTH } from './evaluate.js';
+import {
+  clearDraft, draftWord, emptyDraft, eraseLetter, isComplete, isEmpty, moveCursor, pickCell, typeLetter,
+} from './draft.js';
+import { MAX_ATTEMPTS } from './evaluate.js';
 import { formatDateKey, localDateKey } from './dates.js';
 import { visibleStreak, winPercentage } from './stats.js';
 import { setSupersededHandler } from './db.js';
@@ -20,7 +23,7 @@ const THEME_COLOURS = { light: '#eef3f1', dark: '#0f1917' };
 
 let mode = 'daily';
 let game = null;
-let draft = '';
+let draft = emptyDraft();
 let busy = true;
 let settings = null;
 let hiddenAt = null;
@@ -84,7 +87,8 @@ async function drawResult({ focus = false } = {}) {
   if (game !== shown) return;
 
   const won = shown.status === 'won';
-  $('result-title').textContent = won ? WIN_TITLES[shown.guesses.length - 1] : 'Out of guesses';
+  $('result-title').hidden = !won;
+  $('result-title').textContent = won ? WIN_TITLES[shown.guesses.length - 1] : '';
   const answer = document.createElement('strong');
   answer.textContent = shown.word;
   $('result-answer').replaceChildren('The word was ', answer);
@@ -97,15 +101,15 @@ async function drawResult({ focus = false } = {}) {
   $('result-action').textContent = daily ? 'Play Practice' : 'New game';
   $('result-note').textContent = daily ? 'The next Daily Challenge arrives at midnight.' : '';
   $('result').hidden = false;
-  if (focus) $('result-title').focus({ preventScroll: true });
+  if (focus) $('result').focus({ preventScroll: true });
 }
 
 async function show(next) {
   game = next;
   mode = next.mode;
-  draft = '';
+  draft = emptyDraft();
   pressMode(mode);
-  drawBoard(game);
+  drawBoard(game, draft);
   drawKeyboard(game);
   drawStatus();
   await drawResult();
@@ -134,11 +138,12 @@ function reject(message) {
 }
 
 async function enterGuess() {
-  if (draft.length < WORD_LENGTH) return reject('Not enough letters');
-  if (!isAcceptedGuess(draft)) return reject('Not in the word list');
+  if (!isComplete(draft)) return reject('Not enough letters');
+  const word = draftWord(draft);
+  if (!isAcceptedGuess(word)) return reject('Not a valid word');
 
   const attempt = game.guesses.length;
-  const outcome = await submitGuess(game.id, draft, attempt);
+  const outcome = await submitGuess(game.id, word, attempt);
   if (!outcome.accepted) {
     // Another open copy of the app has moved this game on: show the saved one.
     await show(outcome.game);
@@ -146,8 +151,8 @@ async function enterGuess() {
   }
 
   game = outcome.game;
-  draft = '';
-  drawBoard(game, { revealLast: true });
+  draft = emptyDraft();
+  drawBoard(game, draft, { revealLast: true });
   drawStatus();
   await wait(revealDuration());
   drawKeyboard(game);
@@ -159,23 +164,35 @@ async function enterGuess() {
   return drawResult({ focus: true });
 }
 
+const canType = () => !busy && game?.status === 'playing';
+
+function editDraft(next) {
+  draft = next;
+  drawDraft(draft);
+}
+
+const EDITS = {
+  clear: clearDraft,
+  backspace: eraseLetter,
+  arrowleft: (current) => moveCursor(current, -1),
+  arrowright: (current) => moveCursor(current, 1),
+};
+
 function pressKey(key) {
-  if (busy || !game || game.status !== 'playing') return;
+  if (!canType()) return;
   if (key === 'enter') {
     exclusively(enterGuess);
     return;
   }
-  if (key === 'backspace') draft = draft.slice(0, -1);
-  else if (draft.length < WORD_LENGTH) draft += key;
-  drawDraft(game.guesses.length, draft);
+  editDraft(EDITS[key] ? EDITS[key](draft) : typeLetter(draft, key));
 }
 
 function handleHardwareKey(event) {
   if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
   const key = event.key.toLowerCase();
   // Enter submits once letters are typed, even if a clicked button still has focus.
-  if (key === 'enter' && draft === '' && event.target.closest?.('button, a')) return;
-  if (/^[a-z]$/.test(key) || key === 'enter' || key === 'backspace') {
+  if (key === 'enter' && isEmpty(draft) && event.target.closest?.('button, a')) return;
+  if (/^[a-z]$/.test(key) || ['enter', 'backspace', 'arrowleft', 'arrowright'].includes(key)) {
     event.preventDefault();
     pressKey(key);
   }
@@ -185,7 +202,7 @@ function handleHardwareKey(event) {
 function checkForNewDay() {
   if (mode !== 'daily' || !game || localDateKey() <= game.date) return;
   const awayFor = hiddenAt === null ? 0 : Date.now() - hiddenAt;
-  const midGame = game.status === 'playing' && (game.guesses.length > 0 || draft.length > 0);
+  const midGame = game.status === 'playing' && (game.guesses.length > 0 || !isEmpty(draft));
   if (midGame && awayFor < MIDNIGHT_GRACE_MS) return;
   exclusively(async () => show(await open('daily')));
 }
@@ -227,6 +244,7 @@ async function start() {
   pressTheme = segmented('theme', (theme) => changeSettings({ theme }));
   $('contrast').addEventListener('change', (event) => changeSettings({ contrast: event.target.checked }));
   buildKeyboard(pressKey);
+  onCellPicked((index) => { if (canType()) editDraft(pickCell(draft, index)); });
   $('result-action').addEventListener('click', () => exclusively(async () => (
     show(await (game.mode === 'daily' ? openPractice() : newPractice()))
   )));

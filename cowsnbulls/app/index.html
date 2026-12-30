@@ -28,7 +28,6 @@
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.3l2.8 1.7"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5"/></symbol>
   </svg>
 
   <main id="app">
@@ -62,8 +61,8 @@
 
     <div class="dock">
       <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard"></div>
-      <section id="result" class="result" aria-labelledby="result-title" hidden>
-        <h2 id="result-title" tabindex="-1"></h2>
+      <section id="result" class="result" aria-labelledby="result-title result-answer" tabindex="-1" hidden>
+        <h2 id="result-title"></h2>
         <p id="result-answer" class="answer"></p>
         <dl id="result-figures" class="figures"></dl>
         <button id="result-action" class="primary" type="button"></button>
@@ -85,6 +84,7 @@
       <p>Find the hidden five-letter word in six guesses. After each guess, the colours show how close you are.</p>
       <div id="help-examples"></div>
       <p>If a guess repeats a letter more often than the answer does, only as many are coloured as the answer contains. A word CowsNBulls doesn’t know never costs a guess.</p>
+      <p>Letters can go in any order: tap a square in the current row, then a letter. Clear empties the row, or just one square if you tap it first.</p>
       <h3>Two ways to play</h3>
       <p><strong>Daily Challenge</strong> gives you one puzzle for each calendar day. It can’t be restarted, and an unfinished puzzle closes when you come back on a later day.</p>
       <p><strong>Practice</strong> gives you as many games as you like.</p>
@@ -111,9 +111,6 @@
       <dl id="stats-figures" class="figures wide"></dl>
       <h3>Guess distribution</h3>
       <ol id="stats-distribution" class="distribution"></ol>
-      <h3>Word library</h3>
-      <progress id="library-progress" max="3000" value="0" aria-label="Words used"></progress>
-      <dl id="library-status" class="rows"></dl>
     </div>
   </dialog>
 

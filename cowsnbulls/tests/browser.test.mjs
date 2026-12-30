@@ -91,11 +91,11 @@ describe('browser', { concurrency: 4 }, () => {
     await page.tap('[data-key="q"]');
     await page.tap('[data-key="enter"]');
     assert.equal(await page.textContent('#toast'), 'Not enough letters');
-    await page.tap('[data-key="backspace"]');
+    await page.tap('[data-key="clear"]');
     await tapWord(page, 'qqqqq');
-    assert.equal(await page.textContent('#toast'), 'Not in the word list');
+    assert.equal(await page.textContent('#toast'), 'Not a valid word');
     assert.equal(await attempts(page), '6 guesses left');
-    for (let i = 0; i < 5; i += 1) await page.tap('[data-key="backspace"]');
+    await page.tap('[data-key="clear"]');
 
     const [wrong] = missesFor(word);
     await guess(page, wrong);
@@ -149,9 +149,16 @@ describe('browser', { concurrency: 4 }, () => {
     await page.waitForTimeout(60);
     for (const wrong of missesFor(word).slice(1, 6)) await guess(page, wrong);
     await page.waitForSelector('#result:not([hidden])');
-    assert.equal(await page.textContent('#result-title'), 'Out of guesses');
+    assert.ok(await page.isHidden('#result-title'));
     assert.equal(await page.textContent('#result-answer'), `The word was ${word}`);
     assert.equal((await store(page, 'readLibraryStatus')).used, 2);
+
+    await page.tap('[data-open="history"]');
+    await page.tap('[data-segments="history"] [data-value="practice"]');
+    await page.waitForSelector('.history .unsolved');
+    assert.equal(await page.textContent('.history .unsolved'), word);
+    assert.equal(await page.locator('.history .guesses .row').count(), 6);
+    await page.tap('#history [data-close]');
 
     await page.evaluate(() => { for (let i = 0; i < 5; i += 1) document.querySelector('#result-action').click(); });
     await page.waitForSelector('#result', { state: 'hidden' });
@@ -162,6 +169,50 @@ describe('browser', { concurrency: 4 }, () => {
     await page.tap('[data-segments="mode"] [data-value="daily"]');
     await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '6 guesses left');
     assert.equal((await store(page, 'readStats', 'daily')).played, 0);
+    await context.close();
+  });
+
+  test('typing: letters go in any square, and Clear removes one square or the row', async () => {
+    const { context, page } = await launch();
+    const cells = () => page.$$eval('[data-cell]', (tiles) => tiles.map((tile) => tile.textContent || '.').join(''));
+    const cursor = () => page.$$eval('[data-cell]', (tiles) => tiles.findIndex((tile) => tile.classList.contains('cursor')));
+    const cell = (i) => page.tap(`[data-cell="${i}"]`);
+    const key = (name) => page.tap(`[data-key="${name}"]`);
+
+    await cell(3);
+    await key('n');
+    assert.equal(await cells(), '...n.');
+    await key('e');
+    await key('c');
+    assert.equal(await cells(), 'c..ne');
+    await key('enter');
+    assert.equal(await page.textContent('#toast'), 'Not enough letters');
+    await key('r');
+    await key('o');
+    assert.equal(await cells(), 'crone');
+    assert.equal(await cursor(), -1);
+    await key('x'); // The row is full, so nothing changes.
+    assert.equal(await cells(), 'crone');
+    await cell(2);
+    await key('a');
+    assert.equal(await cells(), 'crane');
+    await cell(1);
+    await key('clear');
+    assert.equal(await cells(), 'c.ane');
+    assert.equal(await cursor(), 1);
+    await key('clear');
+    assert.equal(await cells(), '.....');
+
+    await cell(4);
+    for (const letter of 'ecran') await key(letter);
+    await key('enter');
+    await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '5 guesses left');
+    assert.deepEqual(await boardText(page), ['crane']);
+
+    // The history lists the guessed word, and hides the answer until the end.
+    await page.tap('[data-open="history"]');
+    assert.equal(await page.textContent('.history .guesses .row'), 'crane');
+    assert.equal(await page.textContent('.history strong'), 'Word hidden');
     await context.close();
   });
 

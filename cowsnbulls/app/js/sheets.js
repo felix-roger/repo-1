@@ -5,7 +5,7 @@ import { evaluateGuess } from './evaluate.js';
 import { formatDateKey, localDateKey } from './dates.js';
 import { visibleStreak, winPercentage } from './stats.js';
 import {
-  createBackup, readHistory, readLibraryStatus, readStats, restoreBackup, validateBackup,
+  createBackup, readHistory, readStats, restoreBackup, validateBackup,
 } from './store.js';
 import { isOfflineReady } from './pwa.js';
 import { APP_VERSION } from './version.js';
@@ -31,7 +31,7 @@ let pressStats;
 
 async function drawStats(mode = statsMode) {
   statsMode = mode;
-  const [stats, library] = await Promise.all([readStats(mode), readLibraryStatus()]);
+  const stats = await readStats(mode);
   if (statsMode !== mode) return;
   pressStats(mode);
   fillPairs($('stats-figures'), [
@@ -51,15 +51,6 @@ async function drawStats(mode = statsMode) {
       el('span', { text: String(i + 1) }), el('span', { className: 'track' }, [bar]),
     ]);
   }));
-
-  $('library-progress').max = library.total;
-  $('library-progress').value = library.used;
-  fillPairs($('library-status'), [
-    ['Total words', number(library.total)],
-    ['Words used', `${number(library.used)} / ${number(library.total)}`],
-    ['Words remaining', number(library.remaining)],
-    ['Current cycle', number(library.cycle)],
-  ]);
 }
 
 /* ---------- History ---------- */
@@ -78,16 +69,16 @@ const RESULT_TEXT = {
 function historyItem(game) {
   const date = game.date ? formatDateKey(game.date) : formatDateKey(localDateKey(new Date(game.startedAt)));
   const playing = game.status === 'playing';
-  const mini = el('div', { className: 'mini', 'aria-hidden': 'true' });
-  for (const guess of game.guesses) {
-    for (const state of evaluateGuess(guess, game.word)) mini.append(el('i', { className: state }));
-  }
+  const solved = game.status === 'won';
+  const word = playing
+    ? { className: 'hidden-word', text: 'Word hidden' }
+    : { className: solved ? '' : 'unsolved', text: game.word };
   return el('li', {}, [
     el('div', {}, [
-      el('strong', playing ? { className: 'hidden-word', text: 'Word hidden' } : { text: game.word }),
+      el('strong', word),
       el('small', { text: `${date}, ${RESULT_TEXT[game.status](game).toLowerCase()}` }),
     ]),
-    mini,
+    el('div', { className: 'guesses' }, game.guesses.map((guess) => scoredRow(guess, evaluateGuess(guess, game.word)))),
   ]);
 }
 

@@ -74,6 +74,7 @@ A date cannot always give the same word *and* never repeat a word Practice has u
 | `selection.js` | The no-repeat system |
 | `evaluate.js`, `stats.js`, `dates.js` | Scoring, statistics and calendar rules |
 | `db.js`, `store.js` | IndexedDB, and every saved operation |
+| `draft.js` | The row being typed, letters in any order |
 | `app.js`, `board.js`, `sheets.js`, `dom.js` | Screens and input |
 | `pwa.js`, `../service-worker.js` | Offline use and updates |
 | `words-target.js`, `words-guess.js` | 3,000 answers, and 9,643 more accepted guesses |

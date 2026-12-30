@@ -1,4 +1,4 @@
-# CowsNBulls 1.0.1 testing report
+# CowsNBulls 1.1.0 testing report
 
 30 December 2026
 
@@ -6,8 +6,8 @@
 
 | Suite | Result | Command |
 | --- | --- | --- |
-| Rules, in Node | 12 of 12 pass | `npm run test:unit` |
-| Full app, in Chromium at iPhone sizes | 13 of 13 pass | `npm run test:browser` |
+| Rules, in Node | 13 of 13 pass | `npm run test:unit` |
+| Full app, in Chromium at iPhone sizes | 14 of 14 pass | `npm run test:browser` |
 | Smoke test, in WebKitGTK 2.52.6 | 4 of 4 checks pass | `xvfb-run -a node tests/webkit.mjs` |
 
 WebKit is the engine Safari uses, but this is the Linux build. It is good evidence for iPhone, not proof.
@@ -43,6 +43,7 @@ The list includes some plurals, such as "books". There are not 3,000 common five
 | Six attempts, then the answer is revealed | Pass | Played on the on-screen keyboard |
 | Repeated letters | Pass | Hand-worked examples, plus 20,000 word pairs |
 | Invalid words cost no attempt | Pass | Short and unknown words |
+| Letters in any order | Pass | Squares picked, overwritten and cleared by tapping |
 | Keyboard colours | Pass | Compared with the scoring rules |
 | Modes are independent | Pass | Separate games and statistics |
 | Daily follows the local date | Pass | Clock moved past midnight in India time |
@@ -69,7 +70,7 @@ Install CowsNBulls with the steps in the [README](../README.md), then:
 2. Opened from the icon, there is no address bar.
 3. Settings in CowsNBulls says Offline play: Ready.
 4. Make two guesses. Turn on Airplane Mode, swipe the app away and reopen it. Both guesses are still there, and you can finish the game.
-5. Restart the iPhone. Statistics still show the same number of words used.
+5. Restart the iPhone. Statistics still show the same numbers.
 6. Switch the iPhone between light and dark. CowsNBulls follows.
 7. Tap Save backup and save the file to Files.
 8. After the next update is published, tap Update. Statistics are unchanged.
