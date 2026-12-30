@@ -172,7 +172,7 @@ describe('browser', { concurrency: 4 }, () => {
     await context.close();
   });
 
-  test('typing: letters go in any square, ✕ deletes one, and Clear empties the row', async () => {
+  test('typing: letters go in any square, Backspace deletes one, and Clear empties the row', async () => {
     const { context, page } = await launch();
     const cells = () => page.$$eval('[data-cell]', (tiles) => tiles.map((tile) => tile.textContent || '.').join(''));
     const cursor = () => page.$$eval('[data-cell]', (tiles) => tiles.findIndex((tile) => tile.classList.contains('cursor')));
@@ -208,10 +208,13 @@ describe('browser', { concurrency: 4 }, () => {
     assert.equal(await cells(), '.....'); // Always the whole row.
     assert.equal(await cursor(), 0);
     const box = (name) => page.locator(`[data-key="${name}"]`).boundingBox();
-    const [cross, clear, l, p] = await Promise.all(['backspace', 'clear', 'l', 'p'].map(box));
-    assert.ok(cross.x > l.x && cross.y === l.y && cross.y < clear.y);
-    assert.ok(cross.x >= clear.x && cross.x + cross.width <= clear.x + clear.width + 1);
-    assert.ok(Math.abs(cross.x - p.x) < 1);
+    const [back, clear, enter, p, l, m] = await Promise.all(['backspace', 'clear', 'enter', 'p', 'l', 'm'].map(box));
+    const right = (key) => key.x + key.width;
+    for (const [action, letter] of [[back, p], [clear, l], [enter, m]]) {
+      assert.ok(action.y === letter.y && action.x > right(letter), 'action keys follow the letters');
+      assert.ok(Math.abs(right(action) - right(enter)) < 1, 'action keys share the right edge');
+    }
+    assert.ok(back.width < clear.width && clear.width < enter.width);
 
     await cell(4);
     for (const letter of 'ecran') await key(letter);
@@ -471,14 +474,14 @@ describe('browser', { concurrency: 4 }, () => {
           const box = (selector) => document.querySelector(selector).getBoundingClientRect();
           return {
             wide: document.documentElement.scrollWidth, board: box('#board').toJSON(), area: box('.board-area').toJSON(),
-            keyboard: box('#keyboard').toJSON(), key: box('[data-key="q"]').toJSON(), ground: getComputedStyle(document.body).backgroundColor,
+            keyboard: box('#keyboard').toJSON(), key: box('[data-key="q"]').toJSON(), next: box('[data-key="w"]').toJSON(), ground: getComputedStyle(document.body).backgroundColor,
           };
         });
         const label = `${width}x${height} ${colorScheme}`;
         assert.ok(size.wide <= width, `${label}: scrolls sideways`);
         assert.ok(size.board.top >= size.area.top - 1 && size.board.bottom <= size.area.bottom + 1, `${label}: board clipped`);
         assert.ok(size.keyboard.bottom <= height, `${label}: keyboard cut off`);
-        assert.ok(size.key.height >= 44 && size.key.width >= 25, `${label}: keys too small`);
+        assert.ok(size.key.height >= 44 && size.next.x - size.key.x >= 27, `${label}: keys too small`);
         assert.equal(size.ground, colorScheme === 'dark' ? 'rgb(15, 25, 23)' : 'rgb(238, 243, 241)');
         await context.close();
       }

@@ -1,4 +1,4 @@
-# CowsNBulls 1.2.0 testing report
+# CowsNBulls 1.3.0 testing report
 
 30 December 2026
 

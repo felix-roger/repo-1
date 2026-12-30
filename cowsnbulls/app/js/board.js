@@ -74,11 +74,11 @@ export function animateRow(index, name) {
   row.classList.add(name);
 }
 
-function crossIcon() {
+function backspaceIcon() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', '#i-close');
+  use.setAttribute('href', '#i-back');
   svg.append(use);
   return svg;
 }
@@ -87,11 +87,12 @@ export function buildKeyboard(onKey) {
   const rows = KEY_ROWS.map((letters) => el('div', { className: 'key-row' }, (
     [...letters].map((letter) => el('button', { className: 'key', type: 'button', 'data-key': letter, text: letter }))
   )));
-  const action = (key, className, options, children) => el('button', {
-    className: `key action ${className}`, type: 'button', 'data-key': key, ...options,
+  const action = (key, options, children) => el('button', {
+    className: `key action ${key}`, type: 'button', 'data-key': key, ...options,
   }, children);
-  rows[1].append(action('backspace', '', { 'aria-label': 'Delete letter' }, [crossIcon()]));
-  rows[2].append(action('enter', 'wide', { text: 'Enter' }), action('clear', 'wide', { text: 'Clear' }));
+  rows[0].append(action('backspace', { 'aria-label': 'Delete letter' }, [backspaceIcon()]));
+  rows[1].append(action('clear', { text: 'Clear' }));
+  rows[2].append(action('enter', { text: 'Enter' }));
   $('keyboard').replaceChildren(...rows);
   $('keyboard').addEventListener('click', (event) => {
     const key = event.target.closest('[data-key]');
