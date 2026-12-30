@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>CowsNBulls</title>
+  <meta name="description" content="A quiet five-letter word puzzle that lives entirely on your phone.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3f1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1917">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CowsNBulls">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 16.8v.1"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.3l2.8 1.7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <main id="app">
+    <header class="top">
+      <h1 class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="horns" d="M5 5.5c-.4 6.5 4.5 9 11 9s11.4-2.5 11-9"/><rect class="head" x="10" y="11.5" width="12" height="16" rx="5"/><path class="face" d="M12.7 17.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M16.9 17.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M13 23h6v1.5h-6z"/></svg>CowsNBulls</h1>
+      <nav aria-label="Menu">
+        <button class="icon" type="button" data-open="help" aria-label="How to play"><svg><use href="#i-help"/></svg></button>
+        <button class="icon" type="button" data-open="stats" aria-label="Statistics"><svg><use href="#i-stats"/></svg></button>
+        <button class="icon" type="button" data-open="history" aria-label="Game history"><svg><use href="#i-history"/></svg></button>
+        <button class="icon" type="button" data-open="settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button>
+      </nav>
+    </header>
+
+    <div id="banner" class="banner" role="status" hidden>
+      <p id="banner-text"></p>
+      <button id="banner-action" type="button"></button>
+      <button id="banner-close" class="icon" type="button" aria-label="Dismiss"><svg><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="segmented" role="group" aria-label="Game mode" data-segments="mode">
+      <button type="button" data-value="daily" aria-pressed="true">Daily Challenge</button>
+      <button type="button" data-value="practice" aria-pressed="false">Practice</button>
+    </div>
+
+    <p class="status"><span id="status-label"></span><span id="status-attempts"></span></p>
+
+    <div class="board-area">
+      <div id="board" class="board" role="group" aria-label="Guesses"></div>
+      <p id="toast" class="toast" role="status"></p>
+    </div>
+
+    <div class="dock">
+      <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard"></div>
+      <section id="result" class="result" aria-labelledby="result-title result-answer" tabindex="-1" hidden>
+        <h2 id="result-title"></h2>
+        <p id="result-answer" class="answer"></p>
+        <dl id="result-figures" class="figures"></dl>
+        <button id="result-action" class="primary" type="button"></button>
+        <p id="result-note" class="note"></p>
+      </section>
+    </div>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+  </main>
+
+  <section id="failure" class="failure" role="alert" hidden>
+    <h1>CowsNBulls can’t open your saved game</h1>
+    <p id="failure-text"></p>
+    <button id="failure-retry" class="primary" type="button">Try again</button>
+  </section>
+
+  <dialog id="help" class="sheet" aria-labelledby="help-title">
+    <header><h2 id="help-title">How to play</h2><button class="icon" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p>Find the hidden five-letter word in six guesses. After each guess, the colours show how close you are.</p>
+      <div id="help-examples"></div>
+      <p>If a guess repeats a letter more often than the answer does, only as many are coloured as the answer contains. A word CowsNBulls doesn’t know never costs a guess.</p>
+      <p>Letters can go in any order: tap a square in the current row, then a letter. Backspace deletes one letter and Clear empties the row.</p>
+      <h3>Two ways to play</h3>
+      <p><strong>Daily Challenge</strong> gives you one puzzle for each calendar day. It can’t be restarted, and an unfinished puzzle closes when you come back on a later day.</p>
+      <p><strong>Practice</strong> gives you as many games as you like.</p>
+      <p>Both draw from the same 3,000 words. An answer never returns until all 3,000 have been used.</p>
+      <div id="help-install">
+        <h3>Put CowsNBulls on your Home Screen</h3>
+        <ol>
+          <li>In Safari, tap Share, then Add to Home Screen.</li>
+          <li>Keep Open as Web App switched on and tap Add.</li>
+          <li>Open CowsNBulls from its new icon once while you’re online. After that it works offline.</li>
+        </ol>
+        <p>The Home Screen app keeps its own progress, separate from Safari, so play there from the start.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="stats" class="sheet" aria-labelledby="stats-title">
+    <header><h2 id="stats-title">Statistics</h2><button class="icon" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="segmented" role="group" aria-label="Statistics for" data-segments="stats">
+        <button type="button" data-value="daily">Daily Challenge</button>
+        <button type="button" data-value="practice">Practice</button>
+      </div>
+      <dl id="stats-figures" class="figures wide"></dl>
+      <h3>Guess distribution</h3>
+      <ol id="stats-distribution" class="distribution"></ol>
+    </div>
+  </dialog>
+
+  <dialog id="history" class="sheet" aria-labelledby="history-title">
+    <header><h2 id="history-title">Game history</h2><button class="icon" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <div class="segmented" role="group" aria-label="History for" data-segments="history">
+        <button type="button" data-value="daily">Daily Challenge</button>
+        <button type="button" data-value="practice">Practice</button>
+      </div>
+      <ul id="history-list" class="history"></ul>
+      <button id="history-more" class="secondary" type="button" hidden>Show more</button>
+    </div>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">Settings</h2><button class="icon" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <h3>Appearance</h3>
+      <div class="segmented" role="group" aria-label="Theme" data-segments="theme">
+        <button type="button" data-value="system">Automatic</button>
+        <button type="button" data-value="light">Light</button>
+        <button type="button" data-value="dark">Dark</button>
+      </div>
+      <label class="switch-row"><span>High-contrast colours<small>Blue and orange instead of green and yellow</small></span><input id="contrast" type="checkbox" role="switch"></label>
+      <h3>Backup</h3>
+      <p>Your progress exists only on this iPhone, and deleting the Home Screen app deletes it. Save a backup file now and then to be safe.</p>
+      <div class="button-row">
+        <button id="backup-save" class="secondary" type="button">Save backup</button>
+        <button id="backup-restore" class="secondary" type="button">Restore backup</button>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="backup-message" class="note" role="status"></p>
+      <h3>About</h3>
+      <dl id="about" class="rows"></dl>
+      <p class="note">No accounts, adverts or tracking. Nothing you play leaves this device.</p>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" class="alert" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Replace your progress?</h2>
+    <p id="confirm-text"></p>
+    <div class="button-row">
+      <button class="secondary" type="button" data-close>Cancel</button>
+      <button id="confirm-yes" class="primary" type="button">Replace</button>
+    </div>
+  </dialog>
+</body>
+</html>
