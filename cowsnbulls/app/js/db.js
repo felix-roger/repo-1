@@ -1,6 +1,6 @@
 /** A thin promise layer over IndexedDB. */
 
-export const DB_NAME = 'oxbow';
+export const DB_NAME = 'cowsnbulls';
 export const DB_VERSION = 1;
 
 /**

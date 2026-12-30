@@ -6,7 +6,7 @@
  * This file never touches IndexedDB, so updating cannot affect saved games.
  */
 /* build:start */
-const VERSION = '671526781a17';
+const VERSION = '790ad151cb26';
 const FILES = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -32,7 +32,7 @@ const FILES = [
 ];
 /* build:end */
 
-const PREFIX = 'oxbow-';
+const PREFIX = 'cowsnbulls-';
 const CACHE = `${PREFIX}${VERSION}`;
 
 /** Some hosts redirect; browsers refuse a redirected response for a page load. */

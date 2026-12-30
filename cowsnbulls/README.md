@@ -1,4 +1,4 @@
-# Oxbow
+# CowsNBulls
 
 An offline five-letter word puzzle for iPhone, built as a Progressive Web App with plain HTML, CSS and JavaScript. It has no dependencies, server, accounts or tracking.
 
@@ -13,10 +13,10 @@ It needs an HTTPS address for the first download and for updates. **Keep that ad
 **GitHub Pages**
 
 1. In the repository, open Settings, then Pages, and set Source to **GitHub Actions**.
-2. Merge to `master`, or open Actions, choose **Publish Oxbow** and tap **Run workflow**.
+2. Merge to `master`, or open Actions, choose **Publish CowsNBulls** and tap **Run workflow**.
 3. The finished run shows the address, normally `https://felix-roger.github.io/repo-1/`.
 
-**Any other static host**, such as Netlify or Cloudflare Pages: upload the contents of `app/`, or the ready-made `oxbow-site.zip`.
+**Any other static host**, such as Netlify or Cloudflare Pages: upload the contents of `app/`, or the ready-made `cowsnbulls-site.zip`.
 
 Either way the address can be opened by anyone who knows it. It asks search engines not to list it, and each visitor gets their own separate game, so nobody can see yours.
 
@@ -28,25 +28,25 @@ Use iOS 16.4 or later.
 2. Tap **Share**. On iOS 26 it is behind the three dots beside the address bar.
 3. Scroll down and tap **Add to Home Screen**.
 4. If you see **Open as Web App**, leave it on. Tap **Add**.
-5. While still online, open Oxbow **from its new icon**. In its Settings, **Offline play** should say **Ready**.
+5. While still online, open CowsNBulls **from its new icon**. In its Settings, **Offline play** should say **Ready**.
 
 Start playing in the Home Screen app, not in Safari. iOS keeps their saved games apart.
 
 ### 3. Play offline
 
-Turn on Airplane Mode and open Oxbow from the icon. Everything works except receiving updates.
+Turn on Airplane Mode and open CowsNBulls from the icon. Everything works except receiving updates.
 
 ### 4. Update it
 
 1. Change files in `app/`, raise the version in `app/js/version.js`, and run `npm run build`.
 2. Publish to the **same address**.
-3. Open Oxbow online. When it says a new version is ready, tap **Update**, or close and reopen the app.
+3. Open CowsNBulls online. When it says a new version is ready, tap **Update**, or close and reopen the app.
 
 Updates replace only the program files. Statistics, history and used words live in a separate database that updates never touch.
 
 ### Keep your progress safe
 
-Deleting the Home Screen app deletes its saved game. So can clearing website data in the iPhone's settings. Use **Settings, Save backup** in Oxbow now and then, and always before removing the app. **Restore backup** brings everything back.
+Deleting the Home Screen app deletes its saved game. So can clearing website data in the iPhone's settings. Use **Settings, Save backup** in CowsNBulls now and then, and always before removing the app. **Restore backup** brings everything back.
 
 ## How words are chosen
 

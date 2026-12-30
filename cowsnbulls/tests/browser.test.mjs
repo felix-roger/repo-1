@@ -152,7 +152,7 @@ describe('browser', { concurrency: 4 }, () => {
   });
 
   test('persistence: a killed browser reopens offline at the exact same place', async () => {
-    const profile = await mkdtemp(join(tmpdir(), 'oxbow-'));
+    const profile = await mkdtemp(join(tmpdir(), 'cowsnbulls-'));
     const own = await serve(appDir);
     const { port } = own.address();
     const address = `http://localhost:${port}/`;
@@ -324,7 +324,7 @@ describe('browser', { concurrency: 4 }, () => {
   });
 
   test('update: a new version installs on request and keeps all progress', async () => {
-    const copy = await mkdtemp(join(tmpdir(), 'oxbow-app-'));
+    const copy = await mkdtemp(join(tmpdir(), 'cowsnbulls-app-'));
     await cp(appDir, copy, { recursive: true });
     const own = await serve(copy);
     const address = `http://localhost:${own.address().port}/`;
@@ -348,7 +348,7 @@ describe('browser', { concurrency: 4 }, () => {
     await Promise.all([page.waitForNavigation(), page.tap('#banner-action')]);
     await page.waitForFunction(() => document.querySelector('#status-attempts').textContent === '5 attempts left');
     assert.equal(await page.evaluate(async () => (await import('./js/version.js')).APP_VERSION), '9.9.9');
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['oxbow-next']);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['cowsnbulls-next']);
     const after = await store(page, 'createBackup');
     assert.deepEqual([after.meta, after.usedWords, after.games], [before.meta, before.usedWords, before.games]);
     await context.close();
@@ -369,7 +369,7 @@ describe('browser', { concurrency: 4 }, () => {
     const restore = (body) => page.setInputFiles('#backup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(body) });
     const message = (expected) => page.waitForFunction((t) => document.querySelector('#backup-message').textContent === t, expected);
     await restore('not json');
-    await message('This file is not an Oxbow backup.');
+    await message('This file is not a CowsNBulls backup.');
     await restore(JSON.stringify({ ...data, usedWords: [] }));
     await message('This backup file is damaged, so nothing was changed.');
 

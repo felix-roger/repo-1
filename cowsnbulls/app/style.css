@@ -1,4 +1,4 @@
-/* Oxbow: river-stone tiles on a cool, misty ground. */
+/* CowsNBulls: rounded tiles on a cool, misty pasture. */
 
 :root {
   color-scheme: light;
@@ -144,8 +144,9 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 }
 
 .mark { width: 28px; height: 28px; }
-.mark .bow { fill: none; stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; }
-.mark .stone { fill: var(--present); }
+.mark .horns { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; }
+.mark .head { fill: var(--present); }
+.mark .face { fill: var(--on-present); }
 
 .top nav { display: flex; }
 
@@ -489,4 +490,11 @@ progress::-moz-progress-bar { background: var(--correct); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* The narrowest iPhones: keep the name and all four buttons on one line. */
+@media (max-width: 374px) {
+  .brand { gap: 6px; font-size: 1.125rem; }
+  .mark { width: 24px; height: 24px; }
+  .top .icon { width: 40px; }
 }

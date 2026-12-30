@@ -109,7 +109,7 @@ async function drawHistory(mode = historyMode, limit = HISTORY_PAGE) {
 const say = (text) => { $('backup-message').textContent = text; };
 
 async function saveBackup() {
-  const name = `oxbow-backup-${localDateKey()}.json`;
+  const name = `cowsnbulls-backup-${localDateKey()}.json`;
   const file = new File([JSON.stringify(await createBackup())], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
@@ -136,7 +136,7 @@ async function chooseBackup(event) {
   try {
     data = JSON.parse(await file.text());
   } catch {
-    say('This file is not an Oxbow backup.');
+    say('This file is not a CowsNBulls backup.');
     return;
   }
   try {

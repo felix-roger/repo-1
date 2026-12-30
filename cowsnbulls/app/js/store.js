@@ -20,7 +20,7 @@ export const MODES = ['daily', 'practice'];
 export const DEFAULT_SETTINGS = Object.freeze({ theme: 'system', contrast: false });
 
 const ALL_STORES = ['meta', 'library', 'usedWords', 'games'];
-const BACKUP_FORMAT = 'oxbow-backup';
+const BACKUP_FORMAT = 'cowsnbulls-backup';
 const BACKUP_VERSION = 1;
 
 const cycleRange = (cycle) => IDBKeyRange.bound([cycle], [cycle, []]);
@@ -280,8 +280,8 @@ function isBackupUse(use) {
 
 /** Throws a readable error unless the value is a complete, consistent backup. */
 export function validateBackup(data) {
-  if (data?.format !== BACKUP_FORMAT) throw new Error('This file is not an Oxbow backup.');
-  if (data.version !== BACKUP_VERSION) throw new Error('This backup was made by a newer version of Oxbow.');
+  if (data?.format !== BACKUP_FORMAT) throw new Error('This file is not a CowsNBulls backup.');
+  if (data.version !== BACKUP_VERSION) throw new Error('This backup was made by a newer version of CowsNBulls.');
   const lists = [data.meta, data.usedWords, data.games];
   const uses = new Set(lists.every(Array.isArray) ? data.usedWords.map((u) => `${u?.cycle}:${u?.word}`) : []);
   const complete = lists.every(Array.isArray)

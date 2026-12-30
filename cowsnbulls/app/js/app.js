@@ -48,7 +48,7 @@ function showFailure(error) {
   console.error(error);
   $('failure-text').textContent = error?.name === 'QuotaExceededError'
     ? 'This device is out of storage. Free up some space, then try again.'
-    : 'Nothing has been deleted. Close Oxbow and open it again. In Safari, make sure you aren’t in a Private tab.';
+    : 'Nothing has been deleted. Close CowsNBulls and open it again. In Safari, make sure you aren’t in a Private tab.';
   $('app').hidden = true;
   $('failure').hidden = false;
 }
@@ -233,7 +233,7 @@ async function start() {
   $('failure-retry').addEventListener('click', () => location.reload());
   const sheets = setUpSheets({ onError: reportError, onRestored: loadEverything });
 
-  setSupersededHandler(() => showBanner('Oxbow was updated in another window.', 'Reload', () => location.reload()));
+  setSupersededHandler(() => showBanner('CowsNBulls was updated in another window.', 'Reload', () => location.reload()));
 
   await initStore();
   await loadEverything();
@@ -254,14 +254,14 @@ async function start() {
   navigator.storage?.persist?.().catch(() => {});
 
   if (needsInstall()) {
-    showBanner('Add Oxbow to your Home Screen before you start playing.', 'How', () => {
+    showBanner('Add CowsNBulls to your Home Screen before you start playing.', 'How', () => {
       sheets.open('help').then(() => $('help-install').scrollIntoView());
     });
   }
 }
 
 registerServiceWorker({
-  onUpdateReady: (activate) => showBanner('A new version of Oxbow is ready.', 'Update', activate),
+  onUpdateReady: (activate) => showBanner('A new version of CowsNBulls is ready.', 'Update', activate),
 }).catch((error) => console.error('Offline setup failed', error));
 
 start().catch(showFailure);

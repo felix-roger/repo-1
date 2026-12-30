@@ -4,14 +4,17 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-/** The oxbow (a river bend, and a yoke) holding a single stone-like letter tile. */
+/** A bull: horns above a face shaped like a letter tile. */
 const drawing = (scale) => `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6b54"/><stop offset="1" stop-color="#123f33"/></linearGradient></defs>
   <rect width="512" height="512" fill="url(#g)"/>
   <g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
-    <path d="M142 126v138a114 114 0 0 0 228 0V126" fill="none" stroke="#eef3f1" stroke-width="66" stroke-linecap="round"/>
-    <rect x="203" y="126" width="106" height="106" rx="28" fill="#e3ae2d"/>
+    <path d="M92 118c-8 104 66 140 164 140s172-36 164-140" fill="none" stroke="#eef3f1" stroke-width="54" stroke-linecap="round"/>
+    <rect x="164" y="204" width="184" height="236" rx="72" fill="#e3ae2d"/>
+    <circle cx="218" cy="296" r="17" fill="#241a00"/>
+    <circle cx="294" cy="296" r="17" fill="#241a00"/>
+    <path d="M216 378h80" stroke="#241a00" stroke-width="20" stroke-linecap="round"/>
   </g>
 </svg>`;
 

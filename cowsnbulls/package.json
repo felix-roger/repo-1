@@ -1,8 +1,8 @@
 {
-  "name": "oxbow",
+  "name": "cowsnbulls",
   "version": "1.0.0",
   "private": true,
-  "description": "Oxbow, an offline five-letter word puzzle (PWA)",
+  "description": "CowsNBulls, an offline five-letter word puzzle (PWA)",
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",

@@ -1,4 +1,4 @@
-# Oxbow 1.0.0 testing report
+# CowsNBulls 1.0.0 testing report
 
 30 December 2026
 
@@ -63,13 +63,13 @@ The list includes some plurals, such as "books". There are not 3,000 common five
 
 ## Checks to do on the iPhone
 
-Install Oxbow with the steps in the [README](../README.md), then:
+Install CowsNBulls with the steps in the [README](../README.md), then:
 
-1. The Home Screen shows the green Oxbow icon.
+1. The Home Screen shows the green icon with the bull.
 2. Opened from the icon, there is no address bar.
-3. Settings in Oxbow says Offline play: Ready.
+3. Settings in CowsNBulls says Offline play: Ready.
 4. Make two guesses. Turn on Airplane Mode, swipe the app away and reopen it. Both guesses are still there, and you can finish the game.
 5. Restart the iPhone. Statistics still show the same number of words used.
-6. Switch the iPhone between light and dark. Oxbow follows.
+6. Switch the iPhone between light and dark. CowsNBulls follows.
 7. Tap Save backup and save the file to Files.
 8. After the next update is published, tap Update. Statistics are unchanged.

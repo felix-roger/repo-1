@@ -1,11 +1,11 @@
-# Publishes only oxbow/app to GitHub Pages.
+# Publishes only cowsnbulls/app to GitHub Pages.
 # First set Settings > Pages > Source to "GitHub Actions".
-name: Publish Oxbow
+name: Publish CowsNBulls
 
 on:
   push:
     branches: [master]
-    paths: ['oxbow/app/**', '.github/workflows/oxbow-pages.yml']
+    paths: ['cowsnbulls/app/**', '.github/workflows/cowsnbulls-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,11 @@ jobs:
         with:
           node-version: 22
       - name: Check the build and the word rules
-        working-directory: oxbow
+        working-directory: cowsnbulls
         run: npm run check && npm run test:unit
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: oxbow/app
+          path: cowsnbulls/app
       - id: deployment
         uses: actions/deploy-pages@v5

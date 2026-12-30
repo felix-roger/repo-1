@@ -29,5 +29,5 @@ export function serve(root, port = 0) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await serve(fileURLToPath(new URL('../app', import.meta.url)), Number(process.argv[2] ?? 8080));
-  console.log(`Oxbow is running at http://localhost:${server.address().port}/`);
+  console.log(`CowsNBulls is running at http://localhost:${server.address().port}/`);
 }
